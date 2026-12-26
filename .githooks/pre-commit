@@ -1,0 +1,61 @@
+#!/bin/sh
+# CodingSpace pre-commit guardrail (zero dependencies; works for .NET, React & docs)
+# Activate per clone: git config core.hooksPath .githooks
+
+branch=$(git symbolic-ref --short HEAD 2>/dev/null)
+
+# 1. Block direct commits on protected branches
+if [ "$branch" = "main" ] || [ "$branch" = "master" ]; then
+  echo ""
+  echo "[CodingSpace Hook] Direct commits to '$branch' are blocked."
+  echo "Create a focused branch first:"
+  echo "  git checkout -b feat/<short-slug>   (or fix/, chore/, docs/, refactor/)"
+  echo ""
+  exit 1
+fi
+
+# 2. Enforce clean branch naming convention
+if [ -n "$branch" ]; then
+  case "$branch" in
+    feat/*|fix/*|chore/*|docs/*|refactor/*)
+      ;;
+    *)
+      echo ""
+      echo "[CodingSpace Hook] Invalid branch name: '$branch'"
+      echo "Use one of: feat/<slug>, fix/<slug>, chore/<slug>, docs/<slug>, refactor/<slug>"
+      echo ""
+      exit 1
+      ;;
+  esac
+fi
+
+# 3. Block staged .env secret files (allow .env.example / .env.template)
+staged_files=$(git diff --cached --name-only --diff-filter=ACM)
+blocked_env=""
+for f in $staged_files; do
+  base=$(basename "$f")
+  case "$base" in
+    .env.example|.env.template)
+      ;;
+    .env|.env.*)
+      blocked_env="$blocked_env  - $f\n"
+      ;;
+  esac
+done
+
+if [ -n "$blocked_env" ]; then
+  echo ""
+  echo "[CodingSpace Hook] Refusing to commit secret env file(s):"
+  printf "%b" "$blocked_env"
+  echo "Unstage with: git reset HEAD <file>"
+  echo ""
+  exit 1
+fi
+
+# 4. Soft scope nudge if commit touches more than 15 files
+file_count=$(printf "%s\n" "$staged_files" | grep -c .)
+if [ "$file_count" -gt 15 ]; then
+  echo "[CodingSpace Hook] Warning: $file_count files staged. Keep commits focused on one clear scope."
+fi
+
+exit 0

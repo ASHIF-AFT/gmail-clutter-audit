@@ -1,0 +1,11 @@
+.DS_Store
+Thumbs.db
+*.log
+*.csv
+*.xlsx
+
+# Local settings and secrets
+.env
+.env.*
+.clasp.json
+.clasprc.json
