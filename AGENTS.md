@@ -8,7 +8,7 @@ One Google Apps Script file, `gmail_clutter_audit.gs`, that users paste into scr
 - Never read bodies, subjects or attachments, never change mail, and never send data outside Google. A test checks for these calls.
 - If the script reads anything new, update the comment at the top of the file and the Privacy section of `README.md` in the same change.
 - Write text to Sheets through `writeTable_`, which stops a sender address from running as a formula.
-- Never commit a report, a real email address or other personal data.
+- Never commit a report, a filter file, a real email address or other personal data.
 
 ## Done means
 

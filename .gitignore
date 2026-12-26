@@ -3,6 +3,7 @@ Thumbs.db
 *.log
 *.csv
 *.xlsx
+*.xml
 
 # Local settings and secrets
 .env

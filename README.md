@@ -31,7 +31,51 @@ The whole tool is one file, [`gmail_clutter_audit.gs`](./gmail_clutter_audit.gs)
 | **By Domain** | Messages per domain, most first: unread share, newsletter flag, number of senders, date range and a Gmail search to paste |
 | **By Sender** | The same for each sender address |
 
-To clean up, copy a search such as `from:@example.com` into Gmail, then unsubscribe, archive or delete there yourself.
+To clean up, copy a search such as `from:@example.com` into Gmail, then unsubscribe, archive or delete there yourself. To keep the clutter from coming back, turn the report into filters.
+
+## Use case: turn the report into Gmail filters
+
+Gmail can import filters from an XML file, so you can set up many at once instead of clicking through each one. The script does not create this file. You write it from the report, and nothing changes in Gmail until you import it.
+
+1. **Choose senders.** In **By Domain**, start with rows that have many messages, a high unread share and `Yes` under **Newsletter / Bulk?**. For shared domains such as `gmail.com`, use full addresses from **By Sender** instead, or you will filter real people.
+2. **Group them by what should happen,** for example newsletters to label and archive, and senders you never want to see.
+3. **Write the file.** Save this as `gmail-filters.xml` and replace the example senders. Each `<entry>` is one filter:
+
+   ```xml
+   <?xml version="1.0" encoding="UTF-8"?>
+   <feed xmlns="http://www.w3.org/2005/Atom" xmlns:apps="http://schemas.google.com/apps/2006">
+     <title>Mail Filters</title>
+     <!-- Newsletters: add a label and skip the inbox -->
+     <entry>
+       <category term="filter"></category>
+       <title>Mail Filter</title>
+       <content></content>
+       <apps:property name="from" value="news.example.com OR shop.example.org"/>
+       <apps:property name="label" value="Newsletters"/>
+       <apps:property name="shouldArchive" value="true"/>
+     </entry>
+     <!-- Unwanted sender: move to the trash -->
+     <entry>
+       <category term="filter"></category>
+       <title>Mail Filter</title>
+       <content></content>
+       <apps:property name="from" value="spam@example.net"/>
+       <apps:property name="shouldTrash" value="true"/>
+     </entry>
+   </feed>
+   ```
+
+4. **Import it.** In Gmail, open **Settings**, **See all settings**, **Filters and Blocked Addresses**. Click **Import filters**, choose the file and click **Open file**. Check the list, then click **Create filters**.
+5. **Run the audit again** after a few weeks to see what still gets through.
+
+**Stay safe:**
+
+- Export your current filters from the same page first, as a backup.
+- Start with label and archive. Use `shouldTrash` only for senders you are sure about, because Gmail deletes mail in the trash after 30 days.
+- Do not filter banks, sign-in codes, work or government senders, even if they are high in the report.
+- An AI assistant can write the XML from your report, but that shares your sender list with it. Paste only the rows you want to filter, and read the file before you import it.
+
+Google's own steps are in [Create rules to filter your emails](https://support.google.com/mail/answer/6579).
 
 ## Options
 
